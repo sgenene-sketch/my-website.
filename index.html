@@ -1,27 +1,46 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Location Finder</title>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Location Finder</title>
+
     <style>
         body {
             background: #111;
             color: white;
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             text-align: center;
             padding: 40px 15px;
         }
+
         button {
             background: lime;
-            padding: 15px;
+            color: black;
+            padding: 15px 25px;
             border: none;
-            border-radius: 8px;
-            font-size: 18px;
+            border-radius: 10px;
+            font-size: 17px;
+            margin: 10px;
+            cursor: pointer;
         }
-        a { color: lime; }
+
+        button:disabled {
+            opacity: 0.4;
+        }
+
+        a {
+            color: lime;
+        }
+
+        #result {
+            line-height: 2;
+            white-space: pre-line;
+        }
     </style>
 </head>
+
 <body>
 
 <h1>Location Finder</h1>
@@ -29,30 +48,53 @@
 <p>Your public IP address:</p>
 <h2 id="ip">Loading...</h2>
 
-<p>Allow location access to view your own location.
-Your GPS location is not sent to the website owner.</p>
+<p>This website displays your location with your permission.
+Nothing is automatically sent to the website owner.</p>
 
-<button onclick="locate()">Find my location</button>
+<button onclick="locate()">
+    Find my location
+</button>
 
 <p id="result"></p>
-<a id="map" target="_blank" rel="noopener noreferrer"></a>
+
+<a id="map" target="_blank"
+   rel="noopener noreferrer"></a>
+
+<br>
+
+<button id="share" onclick="shareLocation()" disabled>
+    Share my location
+</button>
 
 <script>
+
 fetch("https://api64.ipify.org?format=json")
-.then(r => r.json())
-.then(d => {
-    document.getElementById("ip").textContent = d.ip;
-})
-.catch(() => {
-    document.getElementById("ip").textContent = "Unavailable";
-});
+    .then(r => r.json())
+    .then(d => {
+        document.getElementById("ip").textContent = d.ip;
+    })
+    .catch(() => {
+        document.getElementById("ip").textContent = "Unavailable";
+    });
 
 function locate() {
+    if (!navigator.geolocation) {
+        alert("Location is not supported.");
+        return;
+    }
+
+    document.getElementById("result").innerText =
+        "Finding location...";
+
+    document.getElementById("share").disabled = true;
+    document.getElementById("map").removeAttribute("href");
+    document.getElementById("map").innerText = "";
+
     navigator.geolocation.getCurrentPosition(
         position => {
-            let lat = position.coords.latitude;
-            let lon = position.coords.longitude;
-            let accuracy = position.coords.accuracy;
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
 
             document.getElementById("result").innerText =
                 "Latitude: " + lat +
@@ -60,15 +102,22 @@ function locate() {
                 "\nEstimated accuracy: " +
                 Math.round(accuracy) + " metres";
 
-            let map = document.getElementById("map");
-            map.href = "https://www.google.com/maps?q=" +
+            const map = document.getElementById("map");
+
+            map.href =
+                "https://www.google.com/maps?q=" +
                 lat + "," + lon;
-            map.innerText = "View location on Google Maps";
+
+            map.innerText = "View on Google Maps";
+
+            document.getElementById("share").disabled = false;
         },
+
         error => {
             document.getElementById("result").innerText =
                 "Location unavailable or permission denied.";
         },
+
         {
             enableHighAccuracy: true,
             timeout: 20000,
@@ -76,6 +125,33 @@ function locate() {
         }
     );
 }
+
+async function shareLocation() {
+    const link = document.getElementById("map")
+        .getAttribute("href");
+
+    if (!link) {
+        alert("Find your location first.");
+        return;
+    }
+
+    if (navigator.share) {
+        try {
+            await navigator.share({
+                title: "My current location",
+                text: "I am voluntarily sharing my location.",
+                url: link
+            });
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                prompt("Copy and send your location:", link);
+            }
+        }
+    } else {
+        prompt("Copy and send your location:", link);
+    }
+}
+
 </script>
 
 </body>
