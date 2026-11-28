@@ -2,7 +2,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>My Website</title>
+    <title>Location Finder</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
         body {
@@ -10,32 +10,73 @@
             color: white;
             font-family: Arial;
             text-align: center;
-            padding: 60px 15px;
+            padding: 40px 15px;
         }
-        #ip {
-            color: lime;
-            font-size: 30px;
+        button {
+            background: lime;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
         }
+        a { color: lime; }
     </style>
 </head>
 <body>
 
-    <h1>Welcome to my website</h1>
-    <p>Your public IP address is:</p>
-    <h2 id="ip">Loading...</h2>
+<h1>Location Finder</h1>
 
-    <p>This page uses ipify to display your IP.</p>
+<p>Your public IP address:</p>
+<h2 id="ip">Loading...</h2>
 
-    <script>
-        fetch("https://api64.ipify.org?format=json")
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById("ip").textContent = data.ip;
-            })
-            .catch(() => {
-                document.getElementById("ip").textContent = "Unavailable";
-            });
-    </script>
+<p>Allow location access to view your own location.
+Your GPS location is not sent to the website owner.</p>
+
+<button onclick="locate()">Find my location</button>
+
+<p id="result"></p>
+<a id="map" target="_blank" rel="noopener noreferrer"></a>
+
+<script>
+fetch("https://api64.ipify.org?format=json")
+.then(r => r.json())
+.then(d => {
+    document.getElementById("ip").textContent = d.ip;
+})
+.catch(() => {
+    document.getElementById("ip").textContent = "Unavailable";
+});
+
+function locate() {
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            let lat = position.coords.latitude;
+            let lon = position.coords.longitude;
+            let accuracy = position.coords.accuracy;
+
+            document.getElementById("result").innerText =
+                "Latitude: " + lat +
+                "\nLongitude: " + lon +
+                "\nEstimated accuracy: " +
+                Math.round(accuracy) + " metres";
+
+            let map = document.getElementById("map");
+            map.href = "https://www.google.com/maps?q=" +
+                lat + "," + lon;
+            map.innerText = "View location on Google Maps";
+        },
+        error => {
+            document.getElementById("result").innerText =
+                "Location unavailable or permission denied.";
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 20000,
+            maximumAge: 0
+        }
+    );
+}
+</script>
 
 </body>
 </html>
