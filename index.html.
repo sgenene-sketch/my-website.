@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 60px 15px;
+        }
+        #ip {
+            color: lime;
+            font-size: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Welcome to my website</h1>
+    <p>Your public IP address is:</p>
+    <h2 id="ip">Loading...</h2>
+
+    <p>This page uses ipify to display your IP.</p>
+
+    <script>
+        fetch("https://api64.ipify.org?format=json")
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("ip").textContent = data.ip;
+            })
+            .catch(() => {
+                document.getElementById("ip").textContent = "Unavailable";
+            });
+    </script>
+
+</body>
+</html>
